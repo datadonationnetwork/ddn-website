@@ -266,6 +266,8 @@ Map of symposium host cities, included on the home page.
 Coordinates: x = (longitude - 4) * 10 + 8, y = (53 - latitude) * 15.5 + 6.
 To add a city: add a point to the route and a new <a> block, linking to its
 symposium page (relative to the home page). Mark the upcoming edition with class="city next".
+Keep the <a> blocks in the order the symposia took place: the logo is built from
+the last 6 of them (scripts/build_logo.py, run automatically on every render).
 -->
 <figure class="ddn-map figure">
 <svg viewbox="-30 -2 214 110" role="group" aria-labelledby="ddn-map-title">
