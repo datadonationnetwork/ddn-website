@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""Build the Data Donation Network logo files from the symposium map.
+
+The logo is the symposium route: the most recent host cities in order,
+joined by a line, with the upcoming city in the accent colour. This script
+reads the cities from _symposium-map.qmd and writes:
+
+  images/ddn-logo.svg             light drawing for the dark navbar
+  images/favicon.svg              dark drawing for the browser tab
+  images/github-avatar.svg        light drawing on dark, for the GitHub organisation
+  images/github-avatar-light.svg  dark drawing on light
+
+It runs automatically before every Quarto render (see `pre-render` in
+_quarto.yml) and can also be run by hand:  python3 scripts/build_logo.py
+
+Cities are read in the order they appear in the map, which must be the
+order the symposia took place. The city marked class="city next" is drawn
+in the accent colour; if no city is marked, the most recent one is.
+"""
+
+import math
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+MAP_FILE = ROOT / "_symposium-map.qmd"
+IMAGES = ROOT / "images"
+
+MAX_CITIES = 6  # the logo shows only the most recent cities
+
+DARK = "#24152f"
+LIGHT = "#f3eef7"
+LIGHT_BG = "#f7f5f8"
+ACCENT = "#f0735a"
+
+
+def read_cities():
+    """Return [(year, x, y, is_next)] in map order."""
+    text = MAP_FILE.read_text(encoding="utf-8")
+    cities = []
+    for m in re.finditer(r'<a class="city( next)?"[^>]*>(.*?)</a>', text, re.S):
+        body = m.group(2)
+        dot = re.search(r'class="dot"[^>]*\bcx="([\d.-]+)"[^>]*\bcy="([\d.-]+)"', body)
+        year = re.search(r"<title>\s*(\d{4})", body)
+        if not dot:
+            sys.exit(f"build_logo: a city in {MAP_FILE.name} has no dot circle")
+        cities.append((year.group(1) if year else "?", float(dot.group(1)),
+                       float(dot.group(2)), bool(m.group(1))))
+    if len(cities) < 2:
+        sys.exit(f"build_logo: found fewer than 2 cities in {MAP_FILE.name}")
+    upcoming = [i for i, c in enumerate(cities) if c[3]]
+    if len(upcoming) > 1 or (upcoming and upcoming[0] != len(cities) - 1):
+        sys.exit("build_logo: only the last city on the map can be marked 'next'")
+    return cities
+
+
+def separate(points, radii, iterations=500):
+    """Push apart dots that would overlap at logo size (e.g. Utrecht and
+    Amsterdam), keeping everything else where the map puts it."""
+    pts = [list(p) for p in points]
+    for _ in range(iterations):
+        moved = False
+        for i in range(len(pts)):
+            for j in range(i + 1, len(pts)):
+                dx, dy = pts[j][0] - pts[i][0], pts[j][1] - pts[i][1]
+                dist = math.hypot(dx, dy)
+                need = radii[i] + radii[j]
+                if dist >= need - 0.01:
+                    continue
+                ux, uy = (dx / dist, dy / dist) if dist > 1e-6 else (0.6, -0.8)
+                push = (need - dist) / 2
+                pts[i][0] -= ux * push
+                pts[i][1] -= uy * push
+                pts[j][0] += ux * push
+                pts[j][1] += uy * push
+                moved = True
+        if not moved:
+            break
+    return pts
+
+
+def fmt(v):
+    return f"{v:.1f}".rstrip("0").rstrip(".")
+
+
+class Drawing:
+    """The route at logo scale: dots of radius r, the last one r_next."""
+
+    def __init__(self, points, r, r_next, stroke):
+        self.r, self.r_next, self.stroke = r, r_next, stroke
+        self.radii = [r] * (len(points) - 1) + [r_next]
+        self.pts = separate(points, self.radii)
+
+    def bbox(self):
+        xs = [p[0] - rr for p, rr in zip(self.pts, self.radii)]
+        xs += [p[0] + rr for p, rr in zip(self.pts, self.radii)]
+        ys = [p[1] - rr for p, rr in zip(self.pts, self.radii)]
+        ys += [p[1] + rr for p, rr in zip(self.pts, self.radii)]
+        return min(xs), min(ys), max(xs), max(ys)
+
+    def svg(self, fg, indent="  "):
+        pts = self.pts
+        route = " L".join(f"{fmt(x)} {fmt(y)}" for x, y in pts[:-1])
+        (px, py), (nx, ny) = pts[-2], pts[-1]
+        lines = []
+        if len(pts) > 2:
+            lines.append(f'<path d="M{route}" fill="none" stroke="{fg}" stroke-width="{self.stroke}" '
+                         f'stroke-linejoin="round" stroke-linecap="round"/>')
+        lines.append(f'<path d="M{fmt(px)} {fmt(py)} L{fmt(nx)} {fmt(ny)}" fill="none" stroke="{ACCENT}" '
+                     f'stroke-width="{self.stroke}" stroke-linecap="round"/>')
+        lines.append(f'<g fill="{fg}">')
+        for x, y in pts[:-1]:
+            lines.append(f'  <circle cx="{fmt(x)}" cy="{fmt(y)}" r="{self.r}"/>')
+        lines.append("</g>")
+        lines.append(f'<circle cx="{fmt(nx)}" cy="{fmt(ny)}" r="{self.r_next}" fill="{ACCENT}"/>')
+        return "\n".join(indent + line for line in lines)
+
+
+def comment(cities, extra=""):
+    years = f"{cities[0][0]}-{cities[-1][0]}"
+    return (f"  <!-- Generated by scripts/build_logo.py from _symposium-map.qmd ({years}).\n"
+            f"       Don't edit by hand: change the map and re-render.{extra} -->\n")
+
+
+def navbar_logo(cities, points):
+    d = Drawing(points, r=11, r_next=14, stroke=6)
+    x0, y0, x1, y1 = d.bbox()
+    pad = 4
+    x, y = math.floor(x0 - pad), math.floor(y0 - pad)
+    w, h = math.ceil(x1 + pad) - x, math.ceil(y1 + pad) - y
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="{x} {y} {w} {h}" '
+            f'role="img" aria-label="Data Donation Network">\n'
+            + comment(cities) + d.svg(LIGHT) + "\n</svg>\n")
+
+
+def favicon(cities, points):
+    d = Drawing(points, r=12, r_next=15, stroke=7)
+    x0, y0, x1, y1 = d.bbox()
+    side = math.ceil(max(x1 - x0, y1 - y0) + 8)
+    x = math.floor((x0 + x1 - side) / 2)
+    y = math.floor((y0 + y1 - side) / 2)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{side}" height="{side}" '
+            f'viewBox="{x} {y} {side} {side}">\n'
+            + comment(cities) + d.svg(DARK) + "\n</svg>\n")
+
+
+def avatar(cities, points, bg, fg):
+    d = Drawing(points, r=11, r_next=14, stroke=6)
+    x0, y0, x1, y1 = d.bbox()
+    scale = 330 / max(x1 - x0, y1 - y0)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">\n'
+            + comment(cities, "\n       Export to a 500x500 PNG for the GitHub organisation (see README).")
+            + f'  <rect width="500" height="500" fill="{bg}"/>\n'
+            + f'  <g transform="translate(250 250) scale({scale:.3f}) translate({fmt(-cx)} {fmt(-cy)})">\n'
+            + d.svg(fg, indent="    ") + "\n  </g>\n</svg>\n")
+
+
+def write(path, content):
+    if path.exists() and path.read_text(encoding="utf-8") == content:
+        return False
+    path.write_text(content, encoding="utf-8")
+    return True
+
+
+def main():
+    cities = read_cities()[-MAX_CITIES:]
+    points = [(x, y) for _, x, y, _ in cities]
+    outputs = {
+        "ddn-logo.svg": navbar_logo(cities, points),
+        "favicon.svg": favicon(cities, points),
+        "github-avatar.svg": avatar(cities, points, DARK, LIGHT),
+        "github-avatar-light.svg": avatar(cities, points, LIGHT_BG, DARK),
+    }
+    changed = [name for name, svg in outputs.items() if write(IMAGES / name, svg)]
+    if changed:
+        print("build_logo: updated " + ", ".join(changed))
+        if any(n.startswith("github-avatar") for n in changed):
+            print("build_logo: re-export the GitHub avatar PNGs (see README)")
+
+
+if __name__ == "__main__":
+    main()

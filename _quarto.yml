@@ -1,5 +1,7 @@
 project:
   type: website
+  # Rebuild the logo files from the symposium map before every render.
+  pre-render: scripts/build_logo.py
   # CNAME tells GitHub Pages the custom domain. It must be copied into every
   # build, or each deploy removes the domain setting.
   resources:
