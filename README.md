@@ -37,15 +37,17 @@ When the next edition is announced:
 4. Set the previous edition to `status: past`. It then moves to "Previous symposia".
 5. Point the **Symposium menu** in `_quarto.yml` to the new folder: the year in each `href`, and the city and year in the first item. Keep the menu on the last edition until the next one is announced, even after the event has taken place.
 6. Add the new host city to the map in `_symposium-map.qmd`; the comment in that file explains the coordinates. Then update the logo (see below).
+7. In `_variables.yml`, set `contact-name` and `contact-email` to the Steering Committee member organising the new edition. They are the contact person on the Join & Contact page.
 
 ### The logo changes every year
 
 The logo is not a fixed mark. It is drawn from the symposium map: one dot per host city, joined in the order the symposia took place, ending at the upcoming city in the accent colour. Each time a new symposium is announced, the logo changes with it. This represents the every dynamic nature of the network build on collaboration.
 
-The logo exists in two files, and both need updating:
+The logo exists in several files, and all need updating:
 
 - `images/ddn-logo.svg`: light version for the navbar.
 - `images/favicon.svg`: dark version for the browser tab.
+- `images/github-avatar.svg` (and `-light`): square avatar for the GitHub organisation. Export to PNG at 500×500, e.g. by opening it in a browser and taking a screenshot, or with Inkscape, and upload it under the organisation's **Settings → Profile picture**.
 
 To keep it legible at small sizes, the logo shows **at most 7 cities**. It currently shows 6, Utrecht 2022 to Budapest 2027. Once the cap is reached, drop the oldest city when adding a new one. The cap only applies to the logo: the map on the home page keeps every edition. The exact cap (6 or 7) is still to be decided.
 

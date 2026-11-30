@@ -1,16 +1,22 @@
 # Central settings used across pages via {{< var ... >}}.
-# Fill these in once the Mailman 3 lists and contact address exist.
+# The mailing lists run on Mailman 3 at lists.datadonationnetwork.org.
 
+# Contact person: the Steering Committee member organising the upcoming
+# symposium. Update both fields when the next edition is announced.
+contact-name: "Zoltán Kmetty"
 contact-email: "TODO@example.org"
 
 lists:
   main:
     name: "Data Donation Network mailing list"
-    # Postorius list page, e.g. https://lists.example.org/postorius/lists/ddn.lists.example.org/
-    url: "https://example.org/TODO-main-list"
+    # Postorius list page
+    url: "https://lists.datadonationnetwork.org/postorius/lists/network.datadonationnetwork.org/"
+    # Posting address
+    email: "network@datadonationnetwork.org"
     # Mailman 3 email-based subscription: send any email to <list>-join@<domain>
-    join-email: "TODO-join@example.org"
+    join-email: "network-join@datadonationnetwork.org"
   ecn:
-    name: "Data Donation Early Career Network newsletter"
-    # Subscription page (Utrecht University mailing service)
-    url: "https://mailings.uu.nl/hp/BsTM1OxHcH5nTdpEqXAkMg/subscribe_newsletter_data_donation_network"
+    name: "Data Donation Early Career Network mailing list"
+    url: "https://lists.datadonationnetwork.org/postorius/lists/early-career.datadonationnetwork.org/"
+    email: "early-career@datadonationnetwork.org"
+    join-email: "early-career-join@datadonationnetwork.org"

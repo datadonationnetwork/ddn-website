@@ -4,7 +4,7 @@ title: "Join & Contact"
 
 ## Join the mailing list
 
-The network has no formal membership: anyone interested in data donation can join the mailing list under their own name. The list carries news about the Data Donation Symposium as well as events, calls for papers and job openings shared by colleagues.
+The network has no formal membership: anyone interested in data donation can join the mailing list under their own name. The list carries news about the Data Donation Symposium, as well as events, calls for papers and job openings shared by members.
 
 ::: {.cta}
 [Subscribe to the mailing list]({{< var lists.main.url >}}){.btn .btn-primary .btn-lg}
@@ -12,8 +12,10 @@ The network has no formal membership: anyone interested in data donation can joi
 
 You can also subscribe by sending an empty email to [{{< var lists.main.join-email >}}](mailto:{{< var lists.main.join-email >}}). You'll receive a confirmation email; reply to it to complete your subscription.
 
+Members can send announcements, such as events, calls for papers or job openings, to [{{< var lists.main.email >}}](mailto:{{< var lists.main.email >}}). The Steering Committee reviews them before they go out. Send them from the address you subscribed with: messages from other addresses don't reach the list.
+
 Early-career researchers can also join the [Early Career Network](early-career.qmd) mailing list.
 
 ## Contact
 
-For questions about the network or the symposium, contact the Steering Committee at [{{< var contact-email >}}](mailto:{{< var contact-email >}}).
+For questions about the network or the symposium, contact {{< var contact-name >}}, who organises the upcoming symposium on behalf of the Steering Committee, at [{{< var contact-email >}}](mailto:{{< var contact-email >}}).

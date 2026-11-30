@@ -8,7 +8,7 @@ The Early Career Network nominates two representatives to the network's [Steerin
 
 ## What we do
 
-- An occasional newsletter by email
+- A mailing list for news and announcements
 - A Slack channel for networking
 - Workshops with input on data donation topics
 - Meetups around conferences of interest to the data donation community
@@ -20,6 +20,10 @@ Subscribe to the Early Career Network mailing list to stay in touch with other e
 ::: {.cta}
 [Subscribe to the ECN mailing list]({{< var lists.ecn.url >}}){.btn .btn-primary}
 :::
+
+You can also subscribe by sending an empty email to [{{< var lists.ecn.join-email >}}](mailto:{{< var lists.ecn.join-email >}}). You'll receive a confirmation email; reply to it to complete your subscription.
+
+Members can send announcements, such as events, workshops or opportunities for early-career researchers, to [{{< var lists.ecn.email >}}](mailto:{{< var lists.ecn.email >}}). The early-career representatives review them before they go out. Send them from the address you subscribed with: messages from other addresses don't reach the list.
 
 ## Representatives
 
