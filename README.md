@@ -68,12 +68,8 @@ quarto preview
 
 ### Custom domain: datadonationnetwork.org
 
-Until the domain is connected, the site is previewed at `datadonationnetwork.github.io/ddn-website`. To switch over:
+The site is served at `datadonationnetwork.org`. DNS at the registrar points to GitHub Pages: `A` records for `datadonationnetwork.org` to `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153`, and a `CNAME` record for `www` to `datadonationnetwork.github.io`. Mail for the domain goes to the Mailman 3 host (`MX` record), so the domain has no regular inboxes.
 
-1. At the domain registrar, point DNS to GitHub Pages: `A` records for `datadonationnetwork.org` to `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153`, and a `CNAME` record for `www` to `datadonationnetwork.github.io`.
-2. Recommended: verify the domain for the GitHub organisation (**Organisation settings → Pages → Add a domain**). This stops others from claiming it.
-3. Add a file `CNAME` at the repository root containing only `datadonationnetwork.org`.
-4. In `_quarto.yml`, uncomment `resources: - CNAME` and `site-url`, then push.
-5. In **Settings → Pages**, check that the custom domain is set, and enable **Enforce HTTPS** once the certificate has been issued.
+The `CNAME` file at the repository root holds the domain, and `_quarto.yml` copies it into every build. Don't remove it: each deploy rebuilds the `gh-pages` branch, and without the file GitHub drops the custom domain and the site stops resolving.
 
-Don't add the `CNAME` file before DNS works: GitHub would redirect the preview address to a domain that doesn't resolve yet.
+HTTPS is enforced under **Settings → Pages**. If the domain is ever removed and set again, GitHub issues a new certificate, which can take up to an hour. Until then, browsers show the site as not secure.
